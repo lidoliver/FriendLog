@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: FriendLog
+## Notes: A better friends list that remembers what your friends were up to.
+## Author: lidoliver
+## Version: 0.0.1
+## SavedVariables: FriendLogDB
+
+Core.lua
+Spike.lua
