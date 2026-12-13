@@ -41,19 +41,58 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
     end
 end)
 
+-- Our own messages between files, like ns.On but not game events.
+local listeners = {}
+
+---@param message string
+---@param fn function
+function ns.Listen(message, fn)
+    listeners[message] = listeners[message] or {}
+    table.insert(listeners[message], fn)
+end
+
+---@param message string
+function ns.Send(message, ...)
+    for _, fn in ipairs(listeners[message] or {}) do
+        fn(...)
+    end
+end
+
 ---------------------------------------------------------------------------
 -- Saved data. WoW loads FriendLogDB from WTF/.../SavedVariables just before
 -- ADDON_LOADED fires for us, and writes it back on logout or /reload.
 ---------------------------------------------------------------------------
+--
+-- FriendLogDB = {
+--   schema     = 1,
+--   accounts   = { [battleTag] = { firstSeen, lastOnline, blizzardLastOnline,
+--                                  lastCharacter = guid, characters = { [guid] = true },
+--                                  lastGame = { client, presence, time } } },
+--   characters = { [guid] = { name, firstName, surname?, realm (Forever: ruleset), realmID, region, classFile, race, faction, level, zone,
+--                             project, battleTag?, characterFriend?, firstSeen, lastSeen } },
+--   settings   = { sort, group, faction, showOffline, collapsed = { [groupKey] = true }, point = { ... } },
+-- }
+-- Battle.net friends are keyed by battleTag, not bnetAccountID, because Blizzard
+-- describes bnetAccountID as an ID for the current session. Characters are keyed
+-- by GUID ("Player-<realm id>-<id>"), which never changes for a character.
+---------------------------------------------------------------------------
 ns.On("ADDON_LOADED", function(name)
     if name ~= ADDON_NAME then return end
     FriendLogDB = FriendLogDB or {}
-    FriendLogDB.schema = FriendLogDB.schema or DB_SCHEMA
-    ns.db = FriendLogDB
-end)
+    local db = FriendLogDB
+    db.schema = db.schema or DB_SCHEMA
+    db.accounts = db.accounts or {}
+    db.characters = db.characters or {}
+    db.rulesets = nil -- removed: realm numbers don't map to rulesets in Forever
 
-ns.On("PLAYER_LOGIN", function()
-    ns.Print(("v%s loaded. Type /flog for commands."):format(ns.version))
+    db.settings = db.settings or {}
+    local defaults = { sort = "status", group = "status", faction = "all", showOffline = true }
+    for key, value in pairs(defaults) do
+        if db.settings[key] == nil then db.settings[key] = value end
+    end
+    db.settings.collapsed = db.settings.collapsed or {}
+
+    ns.db = db
 end)
 
 ---------------------------------------------------------------------------
@@ -82,10 +121,14 @@ SlashCmdList.FRIENDLOG = function(msg)
     local entry = commands[cmd:lower()]
     if entry then
         entry.fn(rest)
+    elseif cmd == "" and ns.Window then
+        ns.Window.Toggle()
     else
         ShowHelp()
     end
 end
+
+ns.AddCommand("help", "list the commands", ShowHelp)
 
 ns.AddCommand("count", "count your friends (checks the friend APIs answer)", function()
     local bnTotal, bnOnline = BNGetNumFriends()

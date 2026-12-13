@@ -1,9 +1,13 @@
 ## Interface: 16001
 ## Title: FriendLog
 ## Notes: A better friends list that remembers what your friends were up to.
+## IconTexture: Interface\FriendsFrame\Battlenet-Portrait
 ## Author: lidoliver
-## Version: 0.0.1
+## Version: 0.1.0
 ## SavedVariables: FriendLogDB
 
 Core.lua
-Spike.lua
+Cache.lua
+Friends.lua
+Window.lua
+Profile.lua

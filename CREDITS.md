@@ -26,4 +26,7 @@ Each borrowed item gets an entry like this:
   we call Blizzard's public functions but never paste their code. https://github.com/Gethe/wow-ui-source
 - **EllesmereUIFriends** by Ellesmere: its TOC notes on Battle.net whisper taint informed our
   "own window, don't change Blizzard's list" design. No code taken.
+- **Battle.net region ID numbers** (1 NA, 2 KR, 3 EU, 4 TW, 5 CN): learned from the `regionNames` table in
+  Blizzard's `Blizzard_FriendsFrame/Camelot/FriendsFrame.lua`. Only the ID facts are used; our table
+  (`REGION_CODES` in Cache.lua) and its short codes are written by us.
 - **Warcraft Wiki** (warcraft.wiki.gg): API documentation.

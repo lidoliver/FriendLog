@@ -1,0 +1,18 @@
+<!-- Shows under Options > Keybindings > AddOns. Bind the first one to O to replace Blizzard's friends list. -->
+<Bindings>
+    <Binding name="FRIENDLOG_TOGGLE" category="FriendLog">
+        FriendLog.Toggle()
+    </Binding>
+    <Binding name="FRIENDLOG_FRIENDS" category="FriendLog">
+        FriendLog.ToggleTab("friends")
+    </Binding>
+    <Binding name="FRIENDLOG_ALLIES" category="FriendLog">
+        FriendLog.ToggleTab("allies")
+    </Binding>
+    <Binding name="FRIENDLOG_REQUESTS" category="FriendLog">
+        FriendLog.ToggleTab("requests")
+    </Binding>
+    <Binding name="FRIENDLOG_RAID" category="FriendLog">
+        FriendLog.ToggleRaid()
+    </Binding>
+</Bindings>
